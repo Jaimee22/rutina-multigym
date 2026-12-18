@@ -1,5 +1,18 @@
 {
   "appId": "com.rutina.multigym",
   "appName": "Rutina Multigym",
-  "webDir": "www"
+  "webDir": "www",
+  "server": {
+    "url": "https://jaimee22.github.io/rutina-multigym/",
+    "cleartext": false
+  },
+  "android": {
+    "backgroundColor": "#0b0d14"
+  },
+  "plugins": {
+    "SystemBars": {
+      "insetsHandling": "css",
+      "initialViewportFitValueHint": "cover"
+    }
+  }
 }
