@@ -237,15 +237,19 @@ textarea{min-height:110px;resize:vertical}
 <label><small>Sexo</small><select id="p-sex"><option value="">Elegir</option><option value="m">Hombre</option><option value="f">Mujer</option></select></label>
 <label><small>Altura (cm)</small><input id="p-h" inputmode="decimal" placeholder="172"><span class="src" id="p-hs"></span></label>
 <label><small>Peso (kg)</small><input id="p-w" inputmode="decimal" placeholder="64"><span class="src" id="p-ws"></span></label>
+<label><small>Cintura (cm)</small><input id="p-waist" inputmode="decimal" placeholder="a la altura del ombligo"></label>
+<label><small>Pulso en reposo</small><input id="p-rhr" inputmode="numeric" placeholder="ppm"><span class="src" id="p-rhrs"></span></label>
+<label class="w"><small>¿Cómo de duro entrenas?</small><select id="p-int"><option value="5">Sudando y respirando fuerte</option><option value="10">Hasta el agotamiento</option><option value="0">Suave, sin sudar</option></select></label>
+<label class="w"><small>VO2máx (si tu reloj lo muestra en OHealth)</small><input id="p-vo2" inputmode="decimal" placeholder="ml/kg/min"><span class="src" id="p-vo2s"></span></label>
 <label class="w"><small>% de grasa corporal (opcional)</small><input id="p-bf" inputmode="decimal" placeholder="si tu báscula lo mide"><span class="src" id="p-bfs"></span></label>
 </div>
-<button class="btn" id="p-sync" style="margin-top:12px">Traer peso y altura de OHealth</button>
+<button class="btn" id="p-sync" style="margin-top:12px">Traer peso, altura y VO2máx de OHealth</button>
 <p class="hm" id="p-msg">La edad y el sexo no se comparten por Health Connect: rellénalos aquí.</p>
 </div>
 <div class="kp" id="kp"></div>
 <h2 class="sec">De dónde sale tu edad metabólica</h2>
 <div class="card" id="mf"></div>
-<p class="hm" style="margin:12px 4px">Estimación propia y orientativa a partir de tus datos: no es una medida médica ni la de una báscula de bioimpedancia.</p>
+<p class="hm" style="margin:12px 4px">La base es la edad de forma física del estudio HUNT (Universidad NTNU, Noruega): tu VO2máx comparado con la media de la población por edad. Es el método con más respaldo científico, pero sin prueba de esfuerzo tiene un margen de unos ±5,7 ml/kg/min, por eso ves un rango. Para afinarlo: mide la cintura a la altura del ombligo, deja que el reloj registre el pulso en reposo al menos 2 semanas y, si OHealth te da VO2máx, úsalo. El ajuste por hábitos es mío y no está validado.</p>
 </section>
 </div>
 
@@ -391,7 +395,7 @@ if(d.plat&&p.F)s+=L([p.F[0]+4,p.F[1]-16],[p.F[0]+4,p.F[1]+24],5,"var(--acc)");
 if(d.pad)for(const w of[p.W,p.W2])s+=`<rect x="${w[0]-4}" y="${w[1]-8}" width="8" height="16" rx="3" fill="var(--acc)"/>`;
 if(d.grip){const a=(1-p.g)*.45+.08,w=p.W;s+=L(w,[w[0]+16*Math.sin(a),w[1]+16*Math.cos(a)],4,"var(--acc)")+L(w,[w[0]-16*Math.sin(a),w[1]+16*Math.cos(a)],4,"var(--acc)")}
 return s}
-const VERSION="2.4";
+const VERSION="2.5";
 const K="rutina-mg650-v3";let st={};try{st=JSON.parse(localStorage.getItem(K))||{}}catch(e){}
 const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 const parse=s=>{const[a,b,c]=s.split("-").map(Number);return new Date(a,b-1,c)};
@@ -577,48 +581,56 @@ if(ds>TD){el.innerHTML="";return}
 const f=forecast(ds);if(!f){el.innerHTML=st.health.on?`<div class="card scx"><small class="scl">Cómo te vas a encontrar hoy</small><p class="hm" style="margin-top:6px">Sin datos de sueño de anoche todavía. Sincroniza el reloj con OHealth y pulsa Actualizar.</p></div>`:"";return}
 el.innerHTML=`<div class="card scx"><div class="sch"><div><small>Cómo te vas a encontrar hoy</small><b class="${band(f.r)}">${f.r}<i>/100</i></b><span>${f.r>=75?"Con energía":f.r>=50?"Normal":"Cansado"}</span></div><div class="ring ${band(f.r)}" style="--p:${f.r}"></div></div>${f.T.map(t=>`<div class="ins"><span class="dot ${t[0]}"></span><div><b>${t[1]}</b><p>${t[2]}</p></div></div>`).join("")}<div class="adv">${f.adv}</div><p class="hm">Estimación orientativa a partir de los datos de tu reloj.</p></div>`}
 /* ===== Perfil y edad metabólica ===== */
-st.prof=st.prof||{h:172,w:64};
-const PF=["name","age","sex","h","w","bf"],pid={name:"p-name",age:"p-age",sex:"p-sex",h:"p-h",w:"p-w",bf:"p-bf"};
+st.prof=st.prof||{h:172,w:64};if(st.prof.int==null)st.prof.int="5";
+const PF=["name","age","sex","h","w","bf","waist","rhr","int","vo2"],pid={name:"p-name",age:"p-age",sex:"p-sex",h:"p-h",w:"p-w",bf:"p-bf",waist:"p-waist",rhr:"p-rhr",int:"p-int",vo2:"p-vo2"};
 const num=v=>{const n=parseFloat(String(v??"").replace(",","."));return isFinite(n)?n:null};
 const PLACA=4.6;
 function kgOf(t){if(!t)return null;const s=String(t).toLowerCase().replace(",",".");const n=parseFloat(s);if(!isFinite(n))return null;return/kg/.test(s)?n:n*PLACA}
 function avgH(f,n){const v=[];for(let i=1;i<=n;i++){const d=new Date(TODAY);d.setDate(d.getDate()-i);const h=st.health.days[iso(d)];if(h&&h[f]!=null)v.push(h[f])}return v.length>=3?v.reduce((a,b)=>a+b,0)/v.length:null}
 function bestKg(name){let b=null;for(const k in st.log){const x=days[wd(parse(k))];if(x.rest)continue;const j=x.ex.findIndex(e=>e[0]==name);const w=j>=0&&st.log[k].w&&st.log[k].w[j];const kg=kgOf(w);if(kg!=null&&(b==null||kg>b))b=kg}return b}
 function adherence(){let ok=0,tot=0;for(let i=1;i<=28;i++){const d=new Date(TODAY);d.setDate(d.getDate()-i);const ds=iso(d),s=status(ds);if(s=="ok"){ok++;tot++}else if(s=="ko")tot++}return tot>=3?{p:ok/tot,ok,tot}:null}
-function metab(){const P=st.prof,age=num(P.age),h=num(P.h),w=num(P.w),bf=num(P.bf),sex=P.sex;if(age==null||!h||!w)return null;const F=[];
-const bmi=w/((h/100)**2);
-if(bf!=null){const lo=sex=="f"?20:10,hi=sex=="f"?30:20;const y=bf<lo?0:bf<=hi?-1.5:Math.min(6,(bf-hi)*.6);F.push(["Grasa corporal",`${bf} %${sex?"":" (indica tu sexo para afinar)"}`,y])}
-else{const y=bmi<18.5?1.5:bmi<25?-1:bmi<30?2.5:5;F.push(["Peso para tu altura",`IMC ${bmi.toFixed(1)}${bmi<18.5?": algo bajo, ganar músculo te vendrá bien":bmi<25?": en rango saludable":": por encima del rango saludable"}`,y])}
-const rhr=avgH("rhr",14);if(rhr!=null){const y=rhr<55?-3:rhr<62?-1.5:rhr<70?0:rhr<78?2:4;F.push(["Pulso en reposo",`Media ${Math.round(rhr)} ppm en 2 semanas`,y])}
-const sl=avgH("sleep",14);if(sl!=null){const hh=sl/60,y=hh>=7&&hh<=9?-1.5:hh>=6.3?0:hh>=5.5?2:3.5;F.push(["Sueño",`Media ${hm(sl)} por noche`,y])}
-const dp=(()=>{const v=[];for(let i=1;i<=14;i++){const d=new Date(TODAY);d.setDate(d.getDate()-i);const x=st.health.days[iso(d)];if(x&&x.deep!=null&&x.sleep)v.push(x.deep/x.sleep)}return v.length>=3?v.reduce((a,b)=>a+b,0)/v.length:null})();
-if(dp!=null){const y=dp>=.16?-1:dp>=.12?0:1;F.push(["Sueño profundo",`${Math.round(dp*100)} % de la noche de media`,y])}
-const stp=avgH("steps",14);if(stp!=null){const y=stp>=10000?-2:stp>=7500?-1:stp>=5000?0:stp>=3000?1.5:3;F.push(["Actividad diaria",`Media ${fmtN(stp)} pasos`,y])}
-const ad=adherence();if(ad){const y=ad.p>=.85?-3:ad.p>=.6?-1.5:ad.p>=.35?0:1.5;F.push(["Constancia",`${ad.ok} de ${ad.tot} entrenos cumplidos en 4 semanas`,y])}
-else F.push(["Constancia","Necesito al menos 3 entrenos registrados",0,"n"]);
-const L=[["Prensa de piernas",1.5],["Jalón al pecho, agarre ancho",.65],["Press de pecho sentado",.6],["Remo sentado, agarre en V",.6]];const R=[];
-for(const[n,t]of L){const kg=bestKg(n);if(kg!=null)R.push(Math.min(1.5,kg/w/t))}
-if(R.length>=2){const ix=R.reduce((a,b)=>a+b,0)/R.length,y=ix>=1.1?-3:ix>=.85?-2:ix>=.6?-.5:ix>=.4?.5:1.5;F.push(["Fuerza relativa",`${Math.round(ix*100)} % del objetivo para tu peso (prensa, jalón, press y remo)`,y])}
-else F.push(["Fuerza relativa","Apunta el peso en prensa, jalón, press y remo para calcularla",0,"n"]);
-const adj=Math.max(-12,Math.min(12,F.reduce((a,f)=>a+f[2],0)));
-return{age,v:Math.max(16,Math.round(age+adj)),adj,F,bmi,h,w,sex}}
+/* Edad metabólica: modelo de forma física HUNT (Nes 2011, CERG/NTNU) + ajuste por hábitos */
+const VO2N=[[25,54,43],[35,49,40],[45,47,38],[55,42,34],[65,39,31],[75,34,27]];
+function vo2Mean(age,sex){const c=sex=="f"?2:1;const T=VO2N;if(age<=T[0][0]){const s=(T[1][c]-T[0][c])/10;return T[0][c]+s*(age-T[0][0])}for(let i=1;i<T.length;i++)if(age<=T[i][0]){const[a,..._a]=T[i-1],[b]=T[i];return T[i-1][c]+(T[i][c]-T[i-1][c])*(age-a)/(b-a)}const n=T.length,s=(T[n-1][c]-T[n-2][c])/10;return T[n-1][c]+s*(age-T[n-1][0])}
+function ageForVo2(v,sex){let lo=16,hi=95;for(let k=0;k<50;k++){const m=(lo+hi)/2;if(vo2Mean(m,sex)>v)lo=m;else hi=m}return(lo+hi)/2}
+function sessWeek(){const D=Math.min(28,Math.max(7,Math.round((TODAY-parse(st.start))/864e5)));let n=0;for(let i=1;i<=D;i++){const d=new Date(TODAY);d.setDate(d.getDate()-i);const ds=iso(d),x=days[wd(d)];if(!x.rest&&doneN(ds,x)>=x.ex.length*.5)n++}return{pw:n/(D/7),D}}
+function paIndex(){const{pw,D}=sessWeek(),man=num(st.prof.freq);const p=man!=null?man:pw;const f=p<1?0:p<1.5?1:p<4.5?2:3;const it=num(st.prof.int)??5;return{v:f+it+1.5,f,it,pw:p,auto:man==null,D}}
+function metab(){const P=st.prof,age=num(P.age),h=num(P.h),w=num(P.w),bf=num(P.bf),sex=P.sex;if(age==null||!sex||!h||!w)return null;
+const F=[],miss=[];const rhrW=avgH("rhr",14),rhr=rhrW??num(P.rhr);const waist=num(P.waist);
+const vW=st.health.vo2&&st.health.vo2.v,vM=num(P.vo2);let vo2,src,err,parts=null;
+if(vM){vo2=vM;src="VO2máx que has introducido";err=3.5}else if(vW){vo2=vW;src="VO2máx de tu reloj";err=3.5}
+else{if(rhr==null)miss.push("pulso en reposo");if(waist==null)miss.push("perímetro de cintura");if(miss.length)return{need:miss};
+const pa=paIndex();const k=sex=="f"?[74.736,.247,.198,.259,.114]:[100.27,.296,.226,.369,.155];
+vo2=k[0]-k[1]*age+k[2]*pa.v-k[3]*waist-k[4]*rhr;src="Estimado con el modelo HUNT";err=5.7;parts={pa,rhr,rhrW:rhrW!=null,waist}}
+const fa=ageForVo2(vo2,sex),lo=ageForVo2(vo2+err,sex),hi=ageForVo2(vo2-err,sex);
+const sl=avgH("sleep",14);if(sl!=null){const hh=sl/60;F.push(["Sueño",`Media ${hm(sl)} por noche (2 semanas)`,hh>=7&&hh<=9?-1:hh>=6?0:hh>=5.5?1:1.5])}
+const L=[["Prensa de piernas",1.5],["Jalón al pecho, agarre ancho",.65],["Press de pecho sentado",.6],["Remo sentado, agarre en V",.6]],R=[];for(const[n,t]of L){const kg=bestKg(n);if(kg!=null)R.push(Math.min(1.5,kg/w/t))}
+if(R.length>=2){const ix=R.reduce((a,b)=>a+b,0)/R.length;F.push(["Fuerza relativa",`${Math.round(ix*100)} % del objetivo para tu peso en prensa, jalón, press y remo`,ix>=1?-1:ix>=.7?-.5:ix>=.4?0:.5])}else F.push(["Fuerza relativa","Apunta el peso en prensa, jalón, press y remo",0,"n"]);
+const stp=avgH("steps",14);if(stp!=null)F.push(["Pasos",`Media ${fmtN(stp)} al día`,stp>=8000?-.5:stp>=5000?0:.5]);
+if(bf!=null){const a=sex=="f"?[21,32]:[8,20];F.push(["Grasa corporal",`${bf} %`,bf<a[0]?0:bf<=a[1]?-.5:1])}
+const adj=Math.max(-3,Math.min(3,F.reduce((a,f)=>a+f[2],0)));
+return{age,vo2,src,err,fa,lo,hi,adj,v:Math.round(Math.max(18,fa+adj)),F,parts,mean:vo2Mean(age,sex),sex}}
 function perfilv(){const P=st.prof;for(const k of PF){const el=$(pid[k]);if(document.activeElement!==el)el.value=P[k]??""}
 $("p-hs").textContent=P.hSrc||"";$("p-ws").textContent=P.wSrc||"";$("p-bfs").textContent=P.bfSrc||"";
 $("p-sync").hidden=!HP;const M=metab(),age=num(P.age),h=num(P.h),w=num(P.w);
-$("ma").innerHTML=M?`<div class="ma"><div class="lbl">Edad metabólica estimada</div><div class="big">${M.v}<span> años</span></div><div class="sub">${M.v<M.age?`${M.age-M.v} años menos que tu edad real. Vas bien.`:M.v>M.age?`${M.v-M.age} años más que tu edad real: abajo ves qué mejorar.`:"Igual que tu edad real."}</div></div>`:`<div class="ma"><div class="lbl">Edad metabólica estimada</div><div class="big" style="font-size:34px">Falta tu edad</div><div class="sub">Rellena edad, altura y peso para calcularla.</div></div>`;
+const fx1=v=>(Math.round(v*10)/10).toString().replace(".",",");
+const rw=avgH("rhr",14);$("p-rhrs").textContent=rw!=null?`Tu reloj: ${Math.round(rw)} ppm (media 14 días, se usa esta)`:"";$("p-vo2s").textContent=st.health.vo2?`Tu reloj: ${fx1(st.health.vo2.v)} (se usa si dejas esto vacío)`:"";
+$("ma").innerHTML=M&&!M.need?`<div class="ma"><div class="lbl">Edad metabólica</div><div class="big">${M.v}<span> años</span></div><div class="sub">${M.v<M.age?`${M.age-M.v} años menos que tu edad real.`:M.v>M.age?`${M.v-M.age} años más que tu edad real.`:"Igual que tu edad real."} Rango probable: ${Math.round(Math.max(18,M.lo+M.adj))}–${Math.round(M.hi+M.adj)} años.</div></div>`:`<div class="ma"><div class="lbl">Edad metabólica</div><div class="big" style="font-size:30px">Faltan datos</div><div class="sub">${M&&M.need?"Añade: "+M.need.join(" y ")+".":"Rellena edad, sexo, altura y peso."}</div></div>`;
 let bmr=null;if(age&&h&&w&&P.sex)bmr=10*w+6.25*h-5*age+(P.sex=="m"?5:-161);
 $("kp").innerHTML=`<div class="card"><b>${h&&w?(w/((h/100)**2)).toFixed(1):"—"}</b><span>IMC</span></div><div class="card"><b>${bmr?fmtN(bmr):"—"}</b><span>metabolismo basal (kcal)</span></div><div class="card"><b>${bmr?fmtN(bmr*1.55+250):"—"}</b><span>kcal/día para ganar músculo</span></div>`+(w?`<div class="card" style="grid-column:1/-1"><b>${Math.round(w*1.6)}–${Math.round(w*2)} g</b><span>proteína al día para tu peso</span></div>`:"");
-$("mf").innerHTML=M?M.F.map(f=>{const y=f[2],c=f[3]||(y<0?"g":y>0?"r":"n");return`<div class="fx"><div><b>${f[0]}</b><p>${f[1]}</p></div><em class="${c}">${c=="n"&&!y?"—":(y>0?"+":"")+(Math.round(y*10)/10).toString().replace(".",",")+(Math.abs(y)==1?" año":" años")}</em></div>`}).join(""):`<div class="empty">Rellena tus datos para ver el desglose.</div>`;
+const yrs=y=>(y>0?"+":"")+fx1(y)+(Math.abs(y)==1?" año":" años");
+$("mf").innerHTML=M&&!M.need?`<div class="fx"><div><b>Forma física (VO2máx)</b><p>${fx1(M.vo2)} ml/kg/min · ${M.src}. La media para ${M.sex=="f"?"una mujer":"un hombre"} de tu edad es ${fx1(M.mean)}.</p></div><em class="${M.fa<M.age?"g":M.fa>M.age?"r":"n"}">${Math.round(M.fa)} años</em></div>${M.parts?`<div class="fx"><div><b>Con qué se calcula</b><p>Edad, sexo, cintura ${M.parts.waist} cm, pulso en reposo ${Math.round(M.parts.rhr)} ppm${M.parts.rhrW?" (reloj)":""} y actividad: ${fx1(M.parts.pa.pw)} entrenos/semana${M.parts.pa.auto?" registrados en la app":""}, índice ${fx1(M.parts.pa.v)} de 14,5.</p></div></div>`:""}${M.F.map(f=>{const y=f[2],c=f[3]||(y<0?"g":y>0?"r":"n");return`<div class="fx"><div><b>${f[0]}</b><p>${f[1]}</p></div><em class="${c}">${c=="n"&&!y?"—":yrs(y)}</em></div>`}).join("")}<div class="fx"><div><b>Ajuste total por hábitos</b><p>Sueño, fuerza, pasos y grasa: máximo ±3 años sobre tu edad de forma física.</p></div><em class="${M.adj<0?"g":M.adj>0?"r":"n"}">${M.adj?yrs(M.adj):"—"}</em></div>`:`<div class="empty">${M&&M.need?"Necesito tu "+M.need.join(" y ")+" para calcularla con precisión.":"Rellena tus datos para ver el desglose."}</div>`;
 $("avb").textContent=(P.name||"J").trim()[0].toUpperCase()}
 $("v-perfil").addEventListener("input",e=>{const k=PF.find(k=>pid[k]==e.target.id);if(!k)return;st.prof[k]=e.target.value;if(k=="h")st.prof.hSrc="";if(k=="w")st.prof.wSrc="";if(k=="bf")st.prof.bfSrc="";save();clearTimeout(perfilv.t);perfilv.t=setTimeout(perfilv,400)});
 $("v-perfil").addEventListener("change",e=>{if(e.target.id=="p-sex"){st.prof.sex=e.target.value;save();perfilv()}});
 $("p-sync").addEventListener("click",async()=>{if(!HP)return;const m=$("p-msg");m.textContent="Leyendo de Health Connect…";
-try{await HP.requestAuthorization({read:[...HT,"weight","height","bodyFat"]});const S=new Date(TODAY);S.setDate(S.getDate()-29);const o={startDate:S.toISOString(),endDate:new Date().toISOString(),limit:1,ascending:false};let got=[];
+try{await HP.requestAuthorization({read:[...HT,"weight","height","bodyFat","vo2Max"]});const S=new Date(TODAY);S.setDate(S.getDate()-29);const o={startDate:S.toISOString(),endDate:new Date().toISOString(),limit:1,ascending:false};let got=[];
 const rd=async t=>{try{const r=await HP.readSamples({...o,dataType:t});return(r.samples||[])[0]||null}catch(e){return null}};
-const W=await rd("weight"),H2=await rd("height"),B=await rd("bodyFat");const f=d=>new Date(d).toLocaleDateString("es-ES",{day:"numeric",month:"short"});
+const W=await rd("weight"),H2=await rd("height"),B=await rd("bodyFat"),V=await rd("vo2Max");const f=d=>new Date(d).toLocaleDateString("es-ES",{day:"numeric",month:"short"});
 if(W){st.prof.w=String(Math.round(W.value*10)/10);st.prof.wSrc="De OHealth · "+f(W.startDate);got.push("peso")}
 if(H2){const cm=H2.unit=="meter"?H2.value*100:H2.value;st.prof.h=String(Math.round(cm));st.prof.hSrc="De OHealth · "+f(H2.startDate);got.push("altura")}
 if(B){st.prof.bf=String(Math.round(B.value*10)/10);st.prof.bfSrc="De OHealth · "+f(B.startDate);got.push("grasa")}
+if(V){st.health.vo2={v:V.value,d:V.startDate};got.push("VO2máx")}
 save();m.textContent=got.length?"Actualizado: "+got.join(", ")+".":"OHealth no ha compartido peso ni altura en los últimos 30 días. Puedes escribirlos a mano.";perfilv()}
 catch(e){m.textContent="No se pudo leer: "+(e&&e.message||"error")}});
 $("avb").textContent=((st.prof.name||"J").trim()[0]||"J").toUpperCase();
