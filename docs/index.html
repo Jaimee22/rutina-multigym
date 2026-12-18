@@ -4,8 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b0d14">
-<title>Rutina Multigym</title>
-<meta name="claude:search" content="App móvil de entrenamiento en casa para una máquina multiestación: rutina de 4 días torso/pierna con registro diario de ejercicios, pesos y notas, calendario mensual en verde y rojo según cumplas, animaciones de técnica y guía de progresión. Estilo de app bancaria moderna con tarjetas redondeadas, barra de pestañas inferior y hojas deslizantes.">
+<title>Forja</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%2064%2064%22%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22fg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%235b84ff%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%231630d8%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2218%22%20fill%3D%22url%28%23fg%29%22/%3E%3Crect%20x%3D%2221%22%20y%3D%2215%22%20width%3D%229.5%22%20height%3D%2234%22%20rx%3D%224.75%22%20fill%3D%22%23fff%22/%3E%3Crect%20x%3D%2221%22%20y%3D%2215%22%20width%3D%2225%22%20height%3D%229.5%22%20rx%3D%224.75%22%20fill%3D%22%23fff%22/%3E%3Crect%20x%3D%2221%22%20y%3D%2229.5%22%20width%3D%2218%22%20height%3D%228.5%22%20rx%3D%224.25%22%20fill%3D%22%23fff%22%20opacity%3D%22.82%22/%3E%3C/svg%3E">
+<meta name="claude:search" content="Forja, app móvil de entrenamiento en casa para una máquina multiestación: rutina de 4 días torso/pierna con registro diario de ejercicios, pesos y notas, calendario mensual en verde y rojo según cumplas, animaciones de técnica y guía de progresión. Estilo de app bancaria moderna con tarjetas redondeadas, barra de pestañas inferior y hojas deslizantes.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -28,12 +29,16 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 <div class="app">
 
 <style>
+.brandbar{display:flex;align-items:center;gap:10px;padding:4px 2px 10px}
+.mark svg{width:32px;height:32px;display:block;border-radius:10px;box-shadow:0 6px 16px -6px rgba(47,91,255,.7)}
+.wm{font:800 22px "Inter Tight",sans-serif;letter-spacing:-.05em;flex:1}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 4px 14px}
 .top h1{font-size:30px;font-weight:800}
 .top small{display:block;color:var(--mut);font-size:14px;font-weight:500;margin-bottom:2px}
-.av{width:44px;height:44px;border-radius:50%;background:var(--card);display:grid;place-items:center;font:700 16px "Inter Tight",sans-serif}
+.av{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#5b84ff,#1630d8);color:#fff;display:grid;place-items:center;font:700 16px "Inter Tight",sans-serif}
 </style>
-<header class="top"><div><small id="tsub"></small><h1 id="ttl">Hoy</h1></div><button class="av" id="avb" aria-label="Abrir perfil">J</button></header>
+<div class="brandbar"><span class="mark"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="fg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5b84ff"/><stop offset="1" stop-color="#1630d8"/></linearGradient></defs><rect width="64" height="64" rx="18" fill="url(#fg)"/><rect x="21" y="15" width="9.5" height="34" rx="4.75" fill="#fff"/><rect x="21" y="15" width="25" height="9.5" rx="4.75" fill="#fff"/><rect x="21" y="29.5" width="18" height="8.5" rx="4.25" fill="#fff" opacity=".82"/></svg></span><span class="wm">forja</span><button class="av" id="avb" aria-label="Abrir perfil">J</button></div>
+<header class="top"><div><small id="tsub"></small><h1 id="ttl">Hoy</h1></div></header>
 
 <!-- HOY -->
 <section class="view" id="v-hoy">
@@ -294,6 +299,45 @@ textarea{min-height:110px;resize:vertical}
 <div class="scrim" id="scrim"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sht"><div class="grab"></div><div id="shb"></div></div>
 
+<style>
+#splash{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:#0b0d14;transition:opacity .45s,visibility .45s}
+#splash.off{opacity:0;visibility:hidden}
+#splash .in{display:flex;flex-direction:column;align-items:center;gap:16px}
+#splash svg{width:88px;height:88px;border-radius:26px;box-shadow:0 20px 50px -12px rgba(47,91,255,.8);animation:pop .7s cubic-bezier(.2,.9,.2,1.2) both}
+#splash b{font:800 34px "Inter Tight",sans-serif;letter-spacing:-.05em;color:#fff;animation:up .6s .15s both}
+@keyframes pop{from{transform:scale(.6);opacity:0}}@keyframes up{from{transform:translateY(10px);opacity:0}}
+#onb{position:fixed;inset:0;z-index:25;background:#0b0d14;color:#fff;display:flex;flex-direction:column;padding:calc(var(--st) + 18px) 0 calc(var(--sb) + 20px)}
+#onb[hidden]{display:none}
+.ot{display:flex;align-items:center;gap:10px;padding:0 22px}
+.ot svg{width:30px;height:30px;border-radius:9px}.ot b{font:800 21px "Inter Tight",sans-serif;letter-spacing:-.05em}
+.os{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.os::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:start;display:flex;flex-direction:column;justify-content:flex-end;padding:0 24px 10px;position:relative;overflow:hidden}
+.art{position:absolute;inset:8% 0 42% 0;display:grid;place-items:center}
+.orb{width:min(70vw,300px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 30% 30%,#7d9bff,#2346ff 45%,#0d1a8a 75%,transparent 76%);filter:drop-shadow(0 30px 60px rgba(47,91,255,.45));display:grid;place-items:center}
+.orb.g{background:radial-gradient(circle at 30% 30%,#7ff0c4,#00b871 45%,#005c3a 75%,transparent 76%);filter:drop-shadow(0 30px 60px rgba(0,184,113,.4))}
+.orb.v{background:radial-gradient(circle at 30% 30%,#ffb2bb,#ff4d5e 45%,#7a1020 75%,transparent 76%);filter:drop-shadow(0 30px 60px rgba(255,77,94,.4))}
+.orb span{font:800 clamp(48px,16vw,76px)/1 "Inter Tight",sans-serif;letter-spacing:-.05em}
+.slide h2{font:800 clamp(32px,9vw,40px)/1.05 "Inter Tight",sans-serif;letter-spacing:-.04em;margin:0 0 10px}
+.slide p{color:#aab1c4;font-size:16px;margin:0;max-width:34ch}
+.dots{display:flex;gap:6px;justify-content:center;margin:18px 0}
+.dots i{width:7px;height:7px;border-radius:4px;background:#3a4050;transition:width .25s,background .25s}
+.dots i.on{width:22px;background:#fff}
+.ob{padding:0 24px;display:grid;gap:10px}
+.ob .btn{background:#fff;color:#0b0d14}
+.ob .skip{color:#aab1c4;font-weight:600;min-height:44px}
+</style>
+<div id="splash" aria-hidden="true"><div class="in"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="fg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5b84ff"/><stop offset="1" stop-color="#1630d8"/></linearGradient></defs><rect width="64" height="64" rx="18" fill="url(#fg)"/><rect x="21" y="15" width="9.5" height="34" rx="4.75" fill="#fff"/><rect x="21" y="15" width="25" height="9.5" rx="4.75" fill="#fff"/><rect x="21" y="29.5" width="18" height="8.5" rx="4.25" fill="#fff" opacity=".82"/></svg><b>forja</b></div></div>
+<div id="onb" hidden role="dialog" aria-label="Bienvenida a Forja">
+<div class="ot"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="fg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5b84ff"/><stop offset="1" stop-color="#1630d8"/></linearGradient></defs><rect width="64" height="64" rx="18" fill="url(#fg)"/><rect x="21" y="15" width="9.5" height="34" rx="4.75" fill="#fff"/><rect x="21" y="15" width="25" height="9.5" rx="4.75" fill="#fff"/><rect x="21" y="29.5" width="18" height="8.5" rx="4.25" fill="#fff" opacity=".82"/></svg><b>forja</b></div>
+<div class="os" id="os">
+<div class="slide"><div class="art"><div class="orb"><span>4×</span></div></div><h2>Tu entrenador de bolsillo</h2><p>Una rutina de 4 días hecha para tu máquina, con la técnica animada de cada ejercicio.</p></div>
+<div class="slide"><div class="art"><div class="orb g"><span>7h</span></div></div><h2>Recupera con datos</h2><p>Tu reloj te dice cómo has dormido y Forja te dice cómo te vas a encontrar hoy.</p></div>
+<div class="slide"><div class="art"><div class="orb v"><span>91</span></div></div><h2>Mide cada día</h2><p>Puntuación diaria, calendario y edad metabólica para ver que avanzas de verdad.</p></div>
+</div>
+<div class="dots" id="dots"><i class="on"></i><i></i><i></i></div>
+<div class="ob"><button class="btn" id="onx">Siguiente</button><button class="skip" id="ons">Saltar</button></div>
+</div>
 <script src="capacitor.js"></script>
 <script>
 {
@@ -395,7 +439,7 @@ if(d.plat&&p.F)s+=L([p.F[0]+4,p.F[1]-16],[p.F[0]+4,p.F[1]+24],5,"var(--acc)");
 if(d.pad)for(const w of[p.W,p.W2])s+=`<rect x="${w[0]-4}" y="${w[1]-8}" width="8" height="16" rx="3" fill="var(--acc)"/>`;
 if(d.grip){const a=(1-p.g)*.45+.08,w=p.W;s+=L(w,[w[0]+16*Math.sin(a),w[1]+16*Math.cos(a)],4,"var(--acc)")+L(w,[w[0]-16*Math.sin(a),w[1]+16*Math.cos(a)],4,"var(--acc)")}
 return s}
-const VERSION="2.5";
+const VERSION="3.0";
 const K="rutina-mg650-v3";let st={};try{st=JSON.parse(localStorage.getItem(K))||{}}catch(e){}
 const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 const parse=s=>{const[a,b,c]=s.split("-").map(Number);return new Date(a,b-1,c)};
@@ -423,7 +467,7 @@ function hoy(){
 const D=selDate(),ds=iso(D),x=days[cur],fut=ds>TD,l=logOf(ds);
 $("wkl").textContent=wo==0?"Esta semana":wo==-1?"Semana pasada":wo==1?"Semana que viene":(()=>{const d=new Date(MON);d.setDate(MON.getDate()+wo*7);return"Semana del "+d.getDate()+" de "+MES[d.getMonth()]})();
 $("strip").innerHTML=days.map((y,i)=>{const d=new Date(MON);d.setDate(MON.getDate()+wo*7+i);const s=status(iso(d));return`<button class="${i==cur?"on":""} ${s}" data-i="${i}" aria-pressed="${i==cur}" aria-label="${DL[i]} ${d.getDate()}${y.rest?", descanso":", "+y.n}"><small>${"LMXJVSD"[i]}</small><b>${d.getDate()}</b><i></i></button>`}).join("");
-$("tsub").textContent=fmtD(D);
+$("tsub").textContent=(ds==TD&&st.prof&&st.prof.name?"Hola, "+st.prof.name+" · ":"")+fmtD(D);
 $("ttl").textContent=ds==TD?"Hoy":D<TODAY?"Registro":"Próximo";hcard();scard();
 if(x.rest){
 $("hero").innerHTML=`<div class="hero rest"><div class="lbl">${DL[cur]} · Descanso</div><div class="big">Recupera</div><div class="sub">El músculo crece al descansar, no al entrenar.</div></div>`;
@@ -634,7 +678,13 @@ if(V){st.health.vo2={v:V.value,d:V.startDate};got.push("VO2máx")}
 save();m.textContent=got.length?"Actualizado: "+got.join(", ")+".":"OHealth no ha compartido peso ni altura en los últimos 30 días. Puedes escribirlos a mano.";perfilv()}
 catch(e){m.textContent="No se pudo leer: "+(e&&e.message||"error")}});
 $("avb").textContent=((st.prof.name||"J").trim()[0]||"J").toUpperCase();
-$("ver").textContent="Versión "+VERSION+" · se actualiza sola al abrirla con conexión."+(NATIVE?" · App: "+(HAVAIL?"con conector de salud":"sin conector de salud")+" ("+(PH.join(", ")||"ninguno")+")":"");
+/* marca: splash y bienvenida */
+setTimeout(()=>$("splash").classList.add("off"),RM2?0:650);
+if(!st.onb){$("onb").hidden=false;const os=$("os"),D=[...$("dots").children],idx=()=>Math.round(os.scrollLeft/os.clientWidth);
+const upd=()=>{const i=idx();D.forEach((d,k)=>d.classList.toggle("on",k==i));$("onx").textContent=i==2?"Empezar":"Siguiente"};os.addEventListener("scroll",upd,{passive:true});
+const fin=()=>{st.onb=1;save();$("onb").hidden=true;if(!st.prof.age)go("perfil")};
+$("onx").addEventListener("click",()=>{const i=idx();if(i>=2)fin();else os.scrollTo({left:(i+1)*os.clientWidth,behavior:"smooth"})});$("ons").addEventListener("click",fin)}
+$("ver").textContent="Forja · versión "+VERSION+" · se actualiza sola al abrirla con conexión."+(NATIVE?" · App: "+(HAVAIL?"con conector de salud":"sin conector de salud")+" ("+(PH.join(", ")||"ninguno")+")":"");
 go("hoy");
 if("serviceWorker" in navigator&&location.protocol=="https:"&&/github\.io$/.test(location.hostname)){navigator.serviceWorker.register("sw.js").catch(()=>{})}
 }
