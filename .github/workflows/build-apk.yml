@@ -28,6 +28,7 @@ jobs:
       - name: Crear proyecto Android
         run: |
           npx cap add android
+          npx capacitor-assets generate --android
           npx cap sync android
 
       - name: Compilar APK
@@ -35,16 +36,16 @@ jobs:
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
-          cp app/build/outputs/apk/debug/app-debug.apk ../RutinaMultigym.apk
+          cp app/build/outputs/apk/debug/app-debug.apk ../Forja.apk
 
       - uses: actions/upload-artifact@v4
         with:
-          name: rutina-multigym-apk
-          path: RutinaMultigym.apk
+          name: forja-apk
+          path: Forja.apk
 
       - name: Publicar la APK en una release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="build-${{ github.run_number }}"
-          gh release create "$TAG" RutinaMultigym.apk --title "Rutina Multigym $TAG" --notes "APK de la rutina. Descárgala en el móvil e instálala." --latest
+          gh release create "$TAG" Forja.apk --title "Forja $TAG" --notes "APK de la rutina. Descárgala en el móvil e instálala." --latest
