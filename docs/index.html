@@ -251,6 +251,9 @@ textarea{min-height:110px;resize:vertical}
 <button class="btn" id="p-sync" style="margin-top:12px">Traer peso, altura y VO2máx de OHealth</button>
 <p class="hm" id="p-msg">La edad y el sexo no se comparten por Health Connect: rellénalos aquí.</p>
 </div>
+<h2 class="sec">Avisos</h2>
+<div class="card"><div class="fx" style="align-items:center;padding:0"><div><b>Medir la cintura</b><p id="nt-s">Cada 2 semanas, el domingo a las 9:00</p></div><button class="tg" id="nt-t" role="switch" aria-checked="false" aria-label="Aviso para medir la cintura"><i></i></button></div></div>
+<style>.tg{flex:none;width:52px;height:32px;border-radius:16px;background:var(--card2);position:relative;transition:background .2s}.tg i{position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:left .2s}.tg[aria-checked=true]{background:var(--ok)}.tg[aria-checked=true] i{left:23px}</style>
 <div class="kp" id="kp"></div>
 <h2 class="sec">De dónde sale tu edad metabólica</h2>
 <div class="card" id="mf"></div>
@@ -439,7 +442,7 @@ if(d.plat&&p.F)s+=L([p.F[0]+4,p.F[1]-16],[p.F[0]+4,p.F[1]+24],5,"var(--acc)");
 if(d.pad)for(const w of[p.W,p.W2])s+=`<rect x="${w[0]-4}" y="${w[1]-8}" width="8" height="16" rx="3" fill="var(--acc)"/>`;
 if(d.grip){const a=(1-p.g)*.45+.08,w=p.W;s+=L(w,[w[0]+16*Math.sin(a),w[1]+16*Math.cos(a)],4,"var(--acc)")+L(w,[w[0]-16*Math.sin(a),w[1]+16*Math.cos(a)],4,"var(--acc)")}
 return s}
-const VERSION="3.0";
+const VERSION="3.1";
 const K="rutina-mg650-v3";let st={};try{st=JSON.parse(localStorage.getItem(K))||{}}catch(e){}
 const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 const parse=s=>{const[a,b,c]=s.split("-").map(Number);return new Date(a,b-1,c)};
@@ -654,7 +657,7 @@ const stp=avgH("steps",14);if(stp!=null)F.push(["Pasos",`Media ${fmtN(stp)} al d
 if(bf!=null){const a=sex=="f"?[21,32]:[8,20];F.push(["Grasa corporal",`${bf} %`,bf<a[0]?0:bf<=a[1]?-.5:1])}
 const adj=Math.max(-3,Math.min(3,F.reduce((a,f)=>a+f[2],0)));
 return{age,vo2,src,err,fa,lo,hi,adj,v:Math.round(Math.max(18,fa+adj)),F,parts,mean:vo2Mean(age,sex),sex}}
-function perfilv(){const P=st.prof;for(const k of PF){const el=$(pid[k]);if(document.activeElement!==el)el.value=P[k]??""}
+function perfilv(){ntv();const P=st.prof;for(const k of PF){const el=$(pid[k]);if(document.activeElement!==el)el.value=P[k]??""}
 $("p-hs").textContent=P.hSrc||"";$("p-ws").textContent=P.wSrc||"";$("p-bfs").textContent=P.bfSrc||"";
 $("p-sync").hidden=!HP;const M=metab(),age=num(P.age),h=num(P.h),w=num(P.w);
 const fx1=v=>(Math.round(v*10)/10).toString().replace(".",",");
@@ -684,6 +687,18 @@ if(!st.onb){$("onb").hidden=false;const os=$("os"),D=[...$("dots").children],idx
 const upd=()=>{const i=idx();D.forEach((d,k)=>d.classList.toggle("on",k==i));$("onx").textContent=i==2?"Empezar":"Siguiente"};os.addEventListener("scroll",upd,{passive:true});
 const fin=()=>{st.onb=1;save();$("onb").hidden=true;if(!st.prof.age)go("perfil")};
 $("onx").addEventListener("click",()=>{const i=idx();if(i>=2)fin();else os.scrollTo({left:(i+1)*os.clientWidth,behavior:"smooth"})});$("ons").addEventListener("click",fin)}
+/* avisos locales */
+let LN=null;try{if(NATIVE&&CAP.isPluginAvailable&&CAP.isPluginAvailable("LocalNotifications"))LN=CAP.registerPlugin("LocalNotifications")}catch(e){}
+async function waistSched(on){if(!LN)return false;try{const p=await LN.requestPermissions();if(p.display!=="granted")return false;
+const pend=await LN.getPending();const ids=(pend.notifications||[]).filter(n=>n.id>=1000&&n.id<1100).map(n=>({id:n.id}));if(ids.length)await LN.cancel({notifications:ids});
+if(!on)return true;const d=new Date(2026,11,20,9,0),now=new Date();while(d<=now)d.setDate(d.getDate()+14);const N=[];
+for(let i=0;i<26;i++){N.push({id:1000+i,title:"Toca medir la cintura",body:"En ayunas, a la altura del ombligo. Apúntala en tu perfil de Forja.",schedule:{at:new Date(d),allowWhileIdle:true}});d.setDate(d.getDate()+14)}
+await LN.schedule({notifications:N});return true}catch(e){return false}}
+function ntv(){const b=$("nt-t");if(!b)return;b.setAttribute("aria-checked",String(!!st.notif));const n=new Date(2026,11,20,9,0),now=new Date();while(n<=now)n.setDate(n.getDate()+14);
+$("nt-s").textContent=!LN?"Disponible al instalar la última versión de la app":st.notif?"Cada 2 semanas, el domingo a las 9:00. Próximo: "+n.toLocaleDateString("es-ES",{weekday:"long",day:"numeric",month:"long"}):"Desactivado"}
+$("nt-t").addEventListener("click",async()=>{if(!LN)return;const want=!st.notif;const ok=await waistSched(want);if(ok){st.notif=want;save()}else if(want){$("nt-s").textContent="Activa las notificaciones de Forja en los ajustes de Android."}ntv();if(!ok&&want)$("nt-s").textContent="Activa las notificaciones de Forja en los ajustes de Android."});
+if(LN){try{LN.addListener("localNotificationActionPerformed",()=>go("perfil"))}catch(e){}
+if(st.notif==null)waistSched(true).then(ok=>{st.notif=ok;save();ntv()});else if(st.notif)waistSched(true)}
 $("ver").textContent="Forja · versión "+VERSION+" · se actualiza sola al abrirla con conexión."+(NATIVE?" · App: "+(HAVAIL?"con conector de salud":"sin conector de salud")+" ("+(PH.join(", ")||"ninguno")+")":"");
 go("hoy");
 if("serviceWorker" in navigator&&location.protocol=="https:"&&/github\.io$/.test(location.hostname)){navigator.serviceWorker.register("sw.js").catch(()=>{})}
