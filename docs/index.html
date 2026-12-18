@@ -87,6 +87,26 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 <button data-a="cal"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>Calendario</button>
 <button data-a="guide"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17l5-5 4 4 7-8"/><path d="M15 8h5v5"/></svg></span>Progresar</button>
 </div>
+<style>
+.hcx{display:block;width:100%;text-align:left;margin-top:14px}
+.hrow{display:flex;gap:12px;align-items:flex-start}
+.hrow b{display:block;font:600 16px "Inter Tight",sans-serif}
+.hrow small{color:var(--mut);font-size:14px}
+.hg{display:grid;grid-template-columns:1fr 1fr;gap:14px 12px}
+.hg small{display:block;color:var(--mut);font-size:13px;font-weight:500}
+.hg b{font:800 26px/1.15 "Inter Tight",sans-serif;letter-spacing:-.03em}
+.hg i{font-style:normal;font-size:14px;color:var(--mut);font-weight:600;letter-spacing:0}
+.hm{font-size:14px;color:var(--mut);margin:12px 0 0}
+.hm.warn{color:var(--warn);font-weight:600}
+.hs{display:flex;justify-content:space-between;align-items:baseline;margin:16px 0 8px}
+.hs b{font:600 16px "Inter Tight",sans-serif}.hs span{font-size:13px;color:var(--mut)}
+.hb{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;height:120px;align-items:end;background:var(--card2);border-radius:16px;padding:22px 10px 8px}
+.hb div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;position:relative}
+.hb i{display:block;width:70%;max-width:22px;border-radius:6px 6px 3px 3px}
+.hb span{font-size:11px;color:var(--mut);font-weight:600;margin-top:4px}
+.hb em{position:absolute;top:-17px;font-style:normal;font-size:10.5px;color:var(--mut);font-weight:600;white-space:nowrap}
+</style>
+<div id="hc"></div>
 <h2 class="sec"><span id="exh">Ejercicios</span><span id="exc"></span></h2>
 <div class="list" id="exl"></div>
 </section>
@@ -197,6 +217,7 @@ textarea{min-height:110px;resize:vertical}
 <div class="scrim" id="scrim"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sht"><div class="grab"></div><div id="shb"></div></div>
 
+<script src="capacitor.js"></script>
 <script>
 {
 const W="5–8 min de bici suave y una serie ligera de 15 del primer ejercicio.";
@@ -297,7 +318,7 @@ if(d.plat&&p.F)s+=L([p.F[0]+4,p.F[1]-16],[p.F[0]+4,p.F[1]+24],5,"var(--acc)");
 if(d.pad)for(const w of[p.W,p.W2])s+=`<rect x="${w[0]-4}" y="${w[1]-8}" width="8" height="16" rx="3" fill="var(--acc)"/>`;
 if(d.grip){const a=(1-p.g)*.45+.08,w=p.W;s+=L(w,[w[0]+16*Math.sin(a),w[1]+16*Math.cos(a)],4,"var(--acc)")+L(w,[w[0]-16*Math.sin(a),w[1]+16*Math.cos(a)],4,"var(--acc)")}
 return s}
-const VERSION="2.0";
+const VERSION="2.1";
 const K="rutina-mg650-v3";let st={};try{st=JSON.parse(localStorage.getItem(K))||{}}catch(e){}
 const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 const parse=s=>{const[a,b,c]=s.split("-").map(Number);return new Date(a,b-1,c)};
@@ -326,7 +347,7 @@ const D=selDate(),ds=iso(D),x=days[cur],fut=ds>TD,l=logOf(ds);
 $("wkl").textContent=wo==0?"Esta semana":wo==-1?"Semana pasada":wo==1?"Semana que viene":(()=>{const d=new Date(MON);d.setDate(MON.getDate()+wo*7);return"Semana del "+d.getDate()+" de "+MES[d.getMonth()]})();
 $("strip").innerHTML=days.map((y,i)=>{const d=new Date(MON);d.setDate(MON.getDate()+wo*7+i);const s=status(iso(d));return`<button class="${i==cur?"on":""} ${s}" data-i="${i}" aria-pressed="${i==cur}" aria-label="${DL[i]} ${d.getDate()}${y.rest?", descanso":", "+y.n}"><small>${"LMXJVSD"[i]}</small><b>${d.getDate()}</b><i></i></button>`}).join("");
 $("tsub").textContent=fmtD(D);
-$("ttl").textContent=ds==TD?"Hoy":D<TODAY?"Registro":"Próximo";
+$("ttl").textContent=ds==TD?"Hoy":D<TODAY?"Registro":"Próximo";hcard();
 if(x.rest){
 $("hero").innerHTML=`<div class="hero rest"><div class="lbl">${DL[cur]} · Descanso</div><div class="big">Recupera</div><div class="sub">El músculo crece al descansar, no al entrenar.</div></div>`;
 $("exh").textContent="Si te apetece moverte";$("exc").textContent="";
@@ -396,7 +417,50 @@ $("month").addEventListener("click",e=>{const b=e.target.closest("button");if(!b
 $("hist").addEventListener("click",e=>{const b=e.target.closest("button");if(b)goto(b.dataset.d)});
 $("plan").addEventListener("click",e=>{const b=e.target.closest("button");if(b){cur=+b.dataset.i;wo=0;go("hoy")}});
 $("bkc").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(JSON.stringify(st));$("bkm").textContent="Copia guardada en el portapapeles. Pégala en una nota."}catch(e){$("bk").value=JSON.stringify(st);$("bk").select();$("bkm").textContent="No se pudo copiar solo: copia tú el texto de la caja."}});
-$("bkr").addEventListener("click",()=>{try{const o=JSON.parse($("bk").value);if(!o.log)throw 0;st=o;save();$("bkm").textContent="Registro restaurado.";go("hoy")}catch(e){$("bkm").textContent="Ese texto no es una copia válida."}});
+$("bkr").addEventListener("click",()=>{try{const o=JSON.parse($("bk").value);if(!o.log)throw 0;st=o;st.health=st.health||{on:false,days:{},at:0};save();$("bkm").textContent="Registro restaurado.";go("hoy")}catch(e){$("bkm").textContent="Ese texto no es una copia válida."}});
+/* ===== Salud (Health Connect) ===== */
+const CAP=window.Capacitor;const NATIVE=!!(CAP&&CAP.isNativePlatform&&CAP.isNativePlatform());
+let HP=null;const HAVAIL=!!(NATIVE&&CAP.isPluginAvailable&&CAP.isPluginAvailable("Health"));try{if(HAVAIL&&CAP.registerPlugin)HP=CAP.registerPlugin("Health")}catch(e){}
+const HT=["heartRate","restingHeartRate","sleep","steps","heartRateVariability"];
+st.health=st.health||{on:false,days:{},at:0};
+let hBusy=false,hMsg="";
+const hd=ds=>st.health.days[ds]=st.health.days[ds]||{};
+const fmtSleep=m=>m==null?"—":`${Math.floor(m/60)} h ${String(Math.round(m%60)).padStart(2,"0")}`;
+const fmtN=n=>n==null?"—":Math.round(n).toLocaleString("es-ES");
+async function hSync(ask){if(!HP||hBusy)return;hBusy=true;hMsg="Sincronizando…";hcard();
+try{const av=await HP.isAvailable();if(!av||!av.available){hMsg="Health Connect no está disponible en este móvil. Instálalo desde Google Play.";return}
+if(ask){await HP.requestAuthorization({read:HT})}
+const end=new Date(),start=new Date(TODAY);start.setDate(start.getDate()-13);const S=start.toISOString(),E=end.toISOString();let got=0;
+try{const r=await HP.queryAggregated({dataType:"steps",startDate:S,endDate:E,bucket:"day",aggregation:"sum"});for(const s of r.samples||[]){hd(iso(new Date(s.startDate))).steps=s.value;got++}}catch(e){}
+try{const r=await HP.queryAggregated({dataType:"heartRate",startDate:S,endDate:E,bucket:"day",aggregation:["average","min","max"]});for(const s of r.samples||[]){const d=hd(iso(new Date(s.startDate)));d.hr=s.values&&s.values.average!=null?s.values.average:s.value;d.hrMin=s.values&&s.values.min;d.hrMax=s.values&&s.values.max;got++}}catch(e){}
+try{const r=await HP.readSamples({dataType:"restingHeartRate",startDate:S,endDate:E,limit:500,ascending:true});for(const s of r.samples||[]){hd(iso(new Date(s.startDate))).rhr=s.value;got++}}catch(e){}
+try{const r=await HP.readSamples({dataType:"heartRateVariability",startDate:S,endDate:E,limit:500,ascending:true});for(const s of r.samples||[]){hd(iso(new Date(s.startDate))).hrv=s.value;got++}}catch(e){}
+try{const s2=new Date(start);s2.setDate(s2.getDate()-1);const r=await HP.readSamples({dataType:"sleep",startDate:s2.toISOString(),endDate:E,limit:500,ascending:true});const acc={};
+for(const s of r.samples||[]){const k=iso(new Date(s.endDate));let m;if(s.stages&&s.stages.length){m=s.stages.filter(x=>!/awake|inBed/.test(x.stage)).reduce((a,x)=>a+x.durationMinutes,0)}else if(s.sleepState&&/awake|inBed/.test(s.sleepState)){m=0}else m=s.unit=="minute"?s.value:(new Date(s.endDate)-new Date(s.startDate))/6e4;acc[k]=(acc[k]||0)+m}
+for(const k in acc){hd(k).sleep=acc[k];got++}}catch(e){}
+st.health.on=true;st.health.at=Date.now();save();hMsg=got?"":"Sin datos todavía. Revisa que OHealth comparta con Health Connect."}
+catch(e){hMsg="No se pudo leer Health Connect: "+(e&&e.message||"error")}
+finally{hBusy=false;hcard();if(tab=="cal")calv()}}
+function hcard(){const el=$("hc");if(!el)return;const ds=iso(selDate()),d=st.health.days[ds]||{};
+if(!NATIVE){el.innerHTML=`<div class="card hcx"><div class="hrow"><span class="ic Core">${HEART}</span><div><b>Datos de tu reloj</b><small>Pulso, sueño y pasos aparecen en la app del móvil, conectada a Health Connect.</small></div></div></div>`;return}
+if(!HP){el.innerHTML=`<div class="card hcx"><div class="hrow"><span class="ic Core">${HEART}</span><div><b>Conecta tu reloj</b><small>Instala la última versión de la app para leer pulso, sueño y pasos desde Health Connect.</small></div></div></div>`;return}
+if(!st.health.on){el.innerHTML=`<div class="card hcx"><div class="hrow"><span class="ic Core">${HEART}</span><div><b>Conecta tu reloj</b><small>Lee pulso, sueño y pasos de OHealth a través de Health Connect. Los datos no salen de tu móvil.</small></div></div><button class="btn" id="hcon" style="margin-top:14px">${hBusy?"Conectando…":"Conectar con Health Connect"}</button>${hMsg?`<p class="hm">${esc(hMsg)}</p>`:""}</div>`;return}
+const tip=d.sleep!=null&&d.sleep<360&&!days[cur].rest?`<p class="hm warn">Has dormido menos de 6 h: hoy mantén el peso y no busques récords.</p>`:"";
+el.innerHTML=`<button class="card hcx hgo" id="hopen" aria-label="Ver tendencias de salud"><div class="hg"><div><small>Sueño</small><b>${fmtSleep(d.sleep)}</b></div><div><small>Pulso reposo</small><b>${fmtN(d.rhr)}<i> ppm</i></b></div><div><small>Pulso medio</small><b>${fmtN(d.hr)}<i> ppm</i></b></div><div><small>Pasos</small><b>${fmtN(d.steps)}</b></div></div>${tip}${hMsg?`<p class="hm">${esc(hMsg)}</p>`:""}</button>`}
+function bars(vals,lbl,fmt,col){const mx=Math.max(1,...vals.map(v=>v||0));return`<div class="hb">${vals.map((v,i)=>`<div><i style="height:${v?Math.max(4,v/mx*100):0}%;background:${col}"></i><span>${lbl[i]}</span><em>${v?fmt(v):""}</em></div>`).join("")}</div>`}
+function hSheet(){const L=[],D=[];for(let i=6;i>=0;i--){const d=new Date(TODAY);d.setDate(d.getDate()-i);L.push("LMXJVSD"[wd(d)]);D.push(st.health.days[iso(d)]||{})}
+const avg=a=>{const v=a.filter(x=>x!=null);return v.length?v.reduce((p,c)=>p+c,0)/v.length:null};
+openSheet(`<div class="sh"><h2 id="sht">Tu cuerpo</h2>${X}</div><p style="color:var(--mut);margin:2px 0 14px">Últimos 7 días · desde Health Connect</p>
+<div class="hs"><b>Sueño</b><span>Media ${fmtSleep(avg(D.map(x=>x.sleep)))}</span></div>${bars(D.map(x=>x.sleep),L,v=>(v/60).toFixed(1),"#7b8cff")}
+<div class="hs"><b>Pulso en reposo</b><span>Media ${fmtN(avg(D.map(x=>x.rhr)))} ppm</span></div>${bars(D.map(x=>x.rhr),L,v=>Math.round(v),"#ff6b7d")}
+<div class="hs"><b>Pasos</b><span>Media ${fmtN(avg(D.map(x=>x.steps)))}</span></div>${bars(D.map(x=>x.steps),L,v=>v>=1000?(v/1000).toFixed(1)+"k":Math.round(v),"#00b871")}
+<p class="hm">Un pulso en reposo que sube varios días seguidos y menos sueño suelen indicar que necesitas descansar más.</p>
+<div class="bkr"><button class="btn" id="hsync">Actualizar</button><button class="btn sec2" id="hset">Permisos</button></div>`)}
+const HEART='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.6-7 10-7 10z"/><path d="M8 12h2l1-2 2 4 1-2h2"/></svg>';
+$("hc").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.id=="hcon")hSync(true);if(b.id=="hopen")hSheet()});
+$("sheet").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.id=="hsync"){closeSheet();hSync(false)}if(b.id=="hset"&&HP&&HP.openHealthConnectSettings)HP.openHealthConnectSettings().catch(()=>{})});
+if(NATIVE&&st.health.on&&Date.now()-st.health.at>6e5)hSync(false);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&NATIVE&&st.health.on&&Date.now()-st.health.at>6e5)hSync(false)});
 $("ver").textContent="Versión "+VERSION+" · se actualiza sola al abrirla con conexión.";
 go("hoy");
 if("serviceWorker" in navigator&&location.protocol=="https:"&&/github\.io$/.test(location.hostname)){navigator.serviceWorker.register("sw.js").catch(()=>{})}
